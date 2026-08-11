@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+<base target="_top">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#17202a}
+.wrap{max-width:850px;margin:auto;padding:24px}
+.card{background:#fff;padding:28px;border-radius:14px;box-shadow:0 3px 16px #0001}
+.brand{text-align:center}.brand h1{margin:0}.brand p{margin:5px;color:#667}
+.title{text-align:center;margin:22px}.search{display:flex;gap:8px}
+.search input{flex:1;padding:12px;border:1px solid #ccd3da;border-radius:8px}
+.search button{padding:12px 18px;background:#174a7e;color:#fff;border:0;border-radius:8px;font-weight:bold}
+.valid{padding:14px;margin-top:18px;background:#effaf3;border:1px solid #b8dfc4;border-radius:10px}
+.bad{padding:14px;margin-top:18px;background:#fff4f4;border:1px solid #e8b5b5;border-radius:10px}
+table{width:100%;border-collapse:collapse;margin-top:18px}td{padding:11px;border-bottom:1px solid #eee;vertical-align:top}
+td:first-child{width:190px;font-weight:bold}@media(max-width:600px){.search{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+<div class="brand"><h1>JUTEKNIN</h1><p>Jurnal Teknik Elektro dan Industri</p><p>Universitas Insan Budi Utomo</p></div>
+<div class="title"><h2>LETTER OF ACCEPTANCE / ARTICLE VERIFICATION</h2></div>
+<div class="search"><input id="id" placeholder="JUTEKNIN-3755 atau JTK/LOA/005/2026"><button onclick="verify()">VERIFY</button></div>
+<div id="result"></div>
+</div></div>
+<script>
+const initial = <?!= JSON.stringify(recordId || '') ?>;
+if(initial){document.getElementById('id').value=initial;verify();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function verify(){
+  const id=document.getElementById('id').value.trim();
+  if(!id)return;
+  document.getElementById('result').innerHTML='<p>Memeriksa database JUTEKNIN...</p>';
+  google.script.run.withSuccessHandler(show).getRecord(id);
+}
+function show(r){
+  const el=document.getElementById('result');
+  if(!r.found){el.innerHTML='<div class="bad"><b>NOT FOUND</b><br>'+esc(r.message)+'</div>';return;}
+  const d=r.data;
+  const loa = d['No. LoA'] || 'Belum diisi';
+  const loaStatus = d['Status LoA'] || 'Belum diisi';
+  el.innerHTML='<div class="valid"><b>✓ RECORD FOUND</b><br>Data ditemukan dalam database JUTEKNIN.</div>'+
+  '<table>'+
+  row('No. LoA',loa)+row('Manuscript ID',d['Manuscript ID'])+row('Article ID OJS',d['Article ID OJS'])+
+  row('Judul Artikel',d['Judul Artikel'])+row('Penulis',d['Penulis'])+row('Afiliasi',d['Afiliasi'])+
+  row('Tanggal Diterima',d['Tanggal Diterima'])+row('Edisi Publikasi',d['Edisi Publikasi'])+
+  row('Status LoA',loaStatus)+row('Status Artikel OJS',d['Status Artikel OJS'])+
+  row('URL Artikel OJS',d['URL Artikel OJS'])+'</table>';
+}
+function row(a,b){return '<tr><td>'+esc(a)+'</td><td>'+esc(b)+'</td></tr>';}
+</script>
+</body>
+</html>
